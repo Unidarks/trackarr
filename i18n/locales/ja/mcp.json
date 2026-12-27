@@ -1,7 +1,10 @@
 {
   "mcp": {
     "docs": {
-      "api": "REST API のドキュメント"
+      "api": "REST API のドキュメント",
+      "cli": "CLI の設定と自動化",
+      "legacy": "従来のキー",
+      "login": "REST API が有効な場合は、CLI が表示するリンクを開いて一度認可してください。"
     },
     "api": {
       "title": "REST API",
@@ -22,11 +25,17 @@
         "label": "利用可能な機能",
         "description": "ツールはここで有効にした機能だけを受け取れます。"
       },
+      "legacyImport": {
+        "label": "従来のインポートツールを許可",
+        "description": "REST API の有効・無効にかかわらず、CLI インポート、cross-seed 照合、個別 torrent ダウンロード用の tk_ キーを維持します。"
+      },
       "rateLimit": {
         "label": "REST API リクエスト上限",
-        "description": "承認済みの API アプリはこのアカウントのリクエスト上限を共有します。Torznab には独自の上限があります。",
+        "description": "API 有効時は REST 呼び出しと従来のインポートが枠を共有します。Torznab には独自の枠があります。",
         "requests": "合計リクエスト",
-        "requestsDescription": "このアカウントで承認したクライアントからのリクエストの合計です。"
+        "requestsDescription": "このアカウントで認可されたクライアントの読み取りと書き込みの合計です。",
+        "writes": "書き込み操作",
+        "writesDescription": "トラッカーを変更する操作に対する追加の上限です。"
       },
       "logging": "API リクエストを記録",
       "loggingDescription": "認証済み API リクエストのログを最長七日間保持します。",
@@ -52,7 +61,7 @@
     },
     "consent": {
       "restTitle": "アプリケーションを接続",
-      "subtitle": "このアプリが読み取れる情報を選んでください。接続は最長30日間有効で、取り消すことができます。",
+      "subtitle": "このアプリケーションがアカウントで読み取りまたは変更できる内容を選んでください。接続の有効期間は最長30日で、いつでも取り消せます。",
       "client": "{name} が {site} のアカウントへのアクセスを求めています。",
       "access": "要求されたアクセス",
       "approve": "アクセスを許可",
@@ -60,7 +69,29 @@
       "invalid": "この接続リクエストは無効になりました。",
       "failed": "この接続リクエストを完了できませんでした。",
       "sessionChanged": "セッションが変更されました。続行する前に権限を再確認してください。",
+      "announcePasskey": "アプリはあなたの BitTorrent パスキーを取得できます。アプリの接続を解除してもパスキーは有効です。無効にするには、連携ページでパスキーを再設定し、クライアントで該当するトレントを更新してください。",
       "unavailable": "このアカウントで利用できる権限は要求されていません。"
+    },
+    "device": {
+      "input": {
+        "title": "Trackarr upload を接続",
+        "body": "Trackarr upload に表示されたコードを入力してください。",
+        "error": "コードが無効、期限切れ、または使用済みです。ターミナルを確認してもう一度試してください。",
+        "submit": "続ける",
+        "hint": "この操作でターミナルを認可します。パスワードや tk_ キーがターミナルに渡ることはありません。"
+      },
+      "confirm": {
+        "title": "接続を確認",
+        "body": "{name} がアクセスを求めています。",
+        "match": "コードはターミナルに表示されたものと一致している必要があります。",
+        "code": "確認コード",
+        "submit": "続ける",
+        "abort": "拒否"
+      },
+      "success": {
+        "title": "接続を認可しました",
+        "body": "{name} は続行できます。このページを閉じてターミナルに戻ってください。"
+      }
     },
     "scopes": {
       "catalog": {
@@ -76,11 +107,29 @@
         "read": {
           "label": "自分のアップロードを表示",
           "description": "公開したリリースの状態を読み取ります。"
+        },
+        "create": {
+          "label": "リリースを投稿する"
+        }
+      },
+      "import": {
+        "prepare": {
+          "label": "インポート設定を読み取る"
+        },
+        "match": {
+          "label": "クロスシード用にトレントを比較する"
+        },
+        "download": {
+          "label": "個人用 .torrent ファイルをダウンロードする"
+        },
+        "metadata": {
+          "label": "インポート用のメタデータを検索する"
         }
       }
     },
     "groups": {
-      "releases": "リリース"
+      "releases": "リリースとウォッチリスト",
+      "import": "インポートツール"
     },
     "activity": {
       "stats": "連携の統計",
@@ -106,6 +155,7 @@
       "confirmUnblock": "{name} の連携アクセスを復元しますか？",
       "kind": {
         "read": "読み取り",
+        "write": "書き込み",
         "other": "その他のリクエスト"
       },
       "outcome": {

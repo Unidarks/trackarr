@@ -1,7 +1,10 @@
 {
   "mcp": {
     "docs": {
-      "api": "Documentación de la API REST"
+      "api": "Documentación de la API REST",
+      "cli": "Configurar y automatizar la CLI",
+      "legacy": "Clave antigua",
+      "login": "Si la API REST está habilitada, autoriza la CLI una vez abriendo el enlace que muestra."
     },
     "api": {
       "title": "API REST",
@@ -22,11 +25,17 @@
         "label": "Funciones disponibles",
         "description": "Las herramientas solo reciben las funciones activadas aquí."
       },
+      "legacyImport": {
+        "label": "Permitir herramientas de importación históricas",
+        "description": "Mantiene la clave tk_ para importación CLI, comparación cross-seed y descargas personalizadas, tanto si la API REST está activada como desactivada."
+      },
       "rateLimit": {
         "label": "Límite de solicitudes API REST",
-        "description": "Las aplicaciones autorizadas comparten el límite de solicitudes de esta cuenta. Torznab tiene su propia cuota.",
+        "description": "Las llamadas REST y las importaciones antiguas comparten este límite cuando la API está activa. Torznab tiene su propio límite.",
         "requests": "Solicitudes totales",
-        "requestsDescription": "Total de solicitudes de los clientes autorizados en esta cuenta."
+        "requestsDescription": "Total de lecturas y escrituras de los clientes autorizados de la cuenta.",
+        "writes": "Acciones de escritura",
+        "writesDescription": "Límite adicional para acciones que modifican el tracker."
       },
       "logging": "Registrar solicitudes API",
       "loggingDescription": "Conserva un registro limitado de solicitudes API autenticadas durante siete días como máximo.",
@@ -52,7 +61,7 @@
     },
     "consent": {
       "restTitle": "Conectar una aplicación",
-      "subtitle": "Elige qué información puede leer la aplicación. Puedes revocar esta conexión, que dura hasta 30 días.",
+      "subtitle": "Elige lo que esta aplicación puede leer o modificar en tu cuenta. Puedes revocar esta conexión, que dura hasta 30 días.",
       "client": "{name} solicita acceso a tu cuenta en {site}.",
       "access": "Acceso solicitado",
       "approve": "Permitir acceso",
@@ -60,7 +69,29 @@
       "invalid": "Esta solicitud de conexión ya no es válida.",
       "failed": "No se pudo completar esta solicitud de conexión.",
       "sessionChanged": "Tu sesión ha cambiado. Revisa los permisos de nuevo antes de continuar.",
+      "announcePasskey": "La aplicación puede obtener tu clave personal de BitTorrent. La clave seguirá siendo válida al desconectar la aplicación. Para invalidarla, restablécela en Integraciones y actualiza los torrents afectados en tu cliente.",
       "unavailable": "Ninguno de los permisos solicitados está disponible para esta cuenta."
+    },
+    "device": {
+      "input": {
+        "title": "Conectar Trackarr upload",
+        "body": "Introduce el código que muestra Trackarr upload.",
+        "error": "El código no es válido, ha caducado o ya se usó. Comprueba la terminal e inténtalo de nuevo.",
+        "submit": "Continuar",
+        "hint": "Esto autoriza la terminal. No recibe tu contraseña ni la clave tk_."
+      },
+      "confirm": {
+        "title": "Verificar la conexión",
+        "body": "{name} solicita acceso.",
+        "match": "El código debe coincidir con el que muestra la terminal.",
+        "code": "Código de verificación",
+        "submit": "Continuar",
+        "abort": "Rechazar"
+      },
+      "success": {
+        "title": "Conexión autorizada",
+        "body": "{name} puede continuar. Puedes cerrar esta página y volver a la terminal."
+      }
     },
     "scopes": {
       "catalog": {
@@ -76,11 +107,29 @@
         "read": {
           "label": "Ver mis envíos",
           "description": "Leer el estado de las releases que has publicado."
+        },
+        "create": {
+          "label": "Publicar una release"
+        }
+      },
+      "import": {
+        "prepare": {
+          "label": "Leer los ajustes de importación"
+        },
+        "match": {
+          "label": "Comparar torrents para cross-seed"
+        },
+        "download": {
+          "label": "Descargar archivos .torrent personalizados"
+        },
+        "metadata": {
+          "label": "Buscar metadatos para la importación"
         }
       }
     },
     "groups": {
-      "releases": "Publicaciones"
+      "releases": "Releases y seguimiento",
+      "import": "Herramientas de importación"
     },
     "activity": {
       "stats": "Estadísticas de integraciones",
@@ -106,6 +155,7 @@
       "confirmUnblock": "¿Restablecer el acceso a las integraciones de {name}?",
       "kind": {
         "read": "Lecturas",
+        "write": "Escrituras",
         "other": "Otras solicitudes"
       },
       "outcome": {

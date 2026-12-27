@@ -59,6 +59,12 @@
           <SettingsGroup :label="t('mcp.api.capabilities.label')" :description="t('mcp.api.capabilities.description')">
             <McpScopePicker v-model="configuration.scopes" :available="MCP_SCOPES" :disabled="saving || !configuration.apiEnabled" />
           </SettingsGroup>
+          <SettingsGroup :label="t('mcp.api.legacyImport.label')" :description="t('mcp.api.legacyImport.description')">
+            <div class="flex items-center gap-3">
+              <ToggleSwitch v-model="configuration.legacyImportEnabled" :aria-label="t('mcp.api.legacyImport.label')" :disabled="saving" />
+              <span class="text-xs text-text-muted">{{ t(configuration.legacyImportEnabled ? 'common.enabled' : 'common.disabled') }}</span>
+            </div>
+          </SettingsGroup>
           <SettingsGroup :label="t('mcp.api.logging')" :description="t('mcp.api.loggingDescription')">
             <div class="flex items-center gap-3">
               <ToggleSwitch v-model="configuration.enableLogging" :aria-label="t('mcp.api.logging')" :disabled="saving" />
@@ -104,9 +110,11 @@ import type { ApiRateLimitDraft } from './ApiRateLimits.vue';
 type Scope = typeof MCP_SCOPES[number];
 type Settings = {
   apiEnabled: boolean;
+  legacyImportEnabled: boolean;
   audience: typeof MCP_AUDIENCES[number];
   scopes: Scope[];
   requestLimit: number;
+  writeLimit: number;
   windowSeconds: number;
   enableLogging: boolean;
 };
@@ -118,18 +126,19 @@ const selected = computed(() => apiRestAdminTabs.find(tab => tab.id === route.qu
 const { data: settings, error, refresh } = await useFetch<SettingsView>('/api/admin/mcp');
 const copyConfiguration = (value: Settings) => ({
   apiEnabled: value.apiEnabled,
+  legacyImportEnabled: value.legacyImportEnabled,
   audience: value.audience,
   scopes: [...value.scopes],
   enableLogging: value.enableLogging,
 });
 const copyQuota = (value: Settings): ApiRateLimitDraft => ({
   windowSeconds: value.windowSeconds,
-  limits: { requests: value.requestLimit },
+  limits: { requests: value.requestLimit, writes: value.writeLimit },
 });
 const configuration = ref(copyConfiguration({
-  apiEnabled: false, audience: 'off', scopes: [], requestLimit: 60, windowSeconds: 60, enableLogging: false,
+  apiEnabled: false, legacyImportEnabled: true, audience: 'off', scopes: [], requestLimit: 60, writeLimit: 20, windowSeconds: 60, enableLogging: false,
 }));
-const quota = ref<ApiRateLimitDraft>({ windowSeconds: 60, limits: { requests: 60 } });
+const quota = ref<ApiRateLimitDraft>({ windowSeconds: 60, limits: { requests: 60, writes: 20 } });
 const saving = ref(false);
 const stale = ref(false);
 const message = ref<{ ok: boolean; text: string } | null>(null);
@@ -148,12 +157,13 @@ watch(selected, () => { if (!stale.value) message.value = null; });
 
 const fields = computed(() => [
   { id: 'requests', label: t('mcp.api.rateLimit.requests'), description: t('mcp.api.rateLimit.requestsDescription'), max: 1000, reference: 100 },
+  { id: 'writes', label: t('mcp.api.rateLimit.writes'), description: t('mcp.api.rateLimit.writesDescription'), max: 500, reference: 50 },
 ]);
 const presets = computed(() => [
-  { label: t('admin.torznabRateLimit.strict'), windowSeconds: 60, limits: { requests: 20 } },
-  { label: t('admin.torznabRateLimit.default'), windowSeconds: 60, limits: { requests: 60 } },
-  { label: t('admin.torznabRateLimit.relaxed'), windowSeconds: 60, limits: { requests: 90 } },
-  { label: t('admin.torznabRateLimit.generous'), windowSeconds: 60, limits: { requests: 150 } },
+  { label: t('admin.torznabRateLimit.strict'), windowSeconds: 60, limits: { requests: 20, writes: 5 } },
+  { label: t('admin.torznabRateLimit.default'), windowSeconds: 60, limits: { requests: 60, writes: 20 } },
+  { label: t('admin.torznabRateLimit.relaxed'), windowSeconds: 60, limits: { requests: 90, writes: 30 } },
+  { label: t('admin.torznabRateLimit.generous'), windowSeconds: 60, limits: { requests: 150, writes: 50 } },
 ]);
 const configurationValid = computed(() => !configuration.value.apiEnabled ||
   (configuration.value.audience !== 'off' && configuration.value.scopes.length > 0));
@@ -165,7 +175,7 @@ async function save(panel: 'config' | 'limits') {
   const { settings: saved, revision } = settings.value;
   const next: Settings = panel === 'config'
     ? { ...saved, ...configuration.value }
-    : { ...saved, requestLimit: quota.value.limits.requests!, windowSeconds: quota.value.windowSeconds };
+    : { ...saved, requestLimit: quota.value.limits.requests!, writeLimit: quota.value.limits.writes!, windowSeconds: quota.value.windowSeconds };
   saving.value = true;
   message.value = null;
   try {

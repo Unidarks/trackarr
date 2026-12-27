@@ -1,7 +1,10 @@
 {
   "mcp": {
     "docs": {
-      "api": "REST-API-Dokumentation"
+      "api": "REST-API-Dokumentation",
+      "cli": "CLI einrichten und automatisieren",
+      "legacy": "Bisheriger Schlüssel",
+      "login": "Wenn die REST-API aktiviert ist, autorisieren Sie die CLI einmal über den angezeigten Browserlink."
     },
     "api": {
       "title": "REST-API",
@@ -22,11 +25,17 @@
         "label": "Verfügbare Funktionen",
         "description": "Werkzeuge erhalten nur hier aktivierte Funktionen."
       },
+      "legacyImport": {
+        "label": "Historische Importwerkzeuge erlauben",
+        "description": "Lässt den tk_-Schlüssel für CLI-Import, Cross-Seed-Vergleich und personalisierte Downloads weiterarbeiten, unabhängig davon, ob die REST-API aktiviert oder deaktiviert ist."
+      },
       "rateLimit": {
         "label": "REST-API-Anfragelimit",
-        "description": "Autorisierte API-Anwendungen teilen sich das Anfragelimit dieses Kontos. Torznab hat ein eigenes Kontingent.",
+        "description": "REST-Aufrufe und ältere Importe teilen sich dieses Kontolimit, solange die API aktiviert ist. Torznab hat ein eigenes Limit.",
         "requests": "Alle Anfragen",
-        "requestsDescription": "Anfragen aller autorisierten Anwendungen dieses Kontos."
+        "requestsDescription": "Lese- und Schreibzugriffe aller autorisierten Clients dieses Kontos.",
+        "writes": "Schreibaktionen",
+        "writesDescription": "Zusätzliches Limit für Aktionen, die den Tracker ändern."
       },
       "logging": "API-Anfragen protokollieren",
       "loggingDescription": "Protokolliert authentifizierte API-Anfragen bis zu sieben Tage lang.",
@@ -52,7 +61,7 @@
     },
     "consent": {
       "restTitle": "Anwendung verbinden",
-      "subtitle": "Wähle, welche Informationen diese Anwendung lesen darf. Du kannst diese Verbindung widerrufen. Sie gilt bis zu 30 Tage.",
+      "subtitle": "Wähle, was diese Anwendung in deinem Konto lesen oder ändern darf. Du kannst diese Verbindung widerrufen. Sie gilt höchstens 30 Tage.",
       "client": "{name} bittet um Zugriff auf dein Konto bei {site}.",
       "access": "Angeforderter Zugriff",
       "approve": "Zugriff erlauben",
@@ -60,7 +69,29 @@
       "invalid": "Diese Verbindungsanfrage ist nicht mehr gültig.",
       "failed": "Diese Verbindungsanfrage konnte nicht abgeschlossen werden.",
       "sessionChanged": "Deine Sitzung hat sich geändert. Prüfe die Berechtigungen erneut, bevor du fortfährst.",
+      "announcePasskey": "Die Anwendung kann deinen persönlichen BitTorrent-Passkey abrufen. Er bleibt nach dem Trennen der Anwendung gültig. Setze ihn unter Integrationen zurück und aktualisiere die betroffenen Torrents in deinem Client, um ihn ungültig zu machen.",
       "unavailable": "Keine der angeforderten Berechtigungen ist für dieses Konto verfügbar."
+    },
+    "device": {
+      "input": {
+        "title": "Trackarr upload verbinden",
+        "body": "Gib den von Trackarr upload angezeigten Code ein.",
+        "error": "Der Code ist ungültig, abgelaufen oder bereits verwendet. Prüfe das Terminal und versuche es erneut.",
+        "submit": "Weiter",
+        "hint": "Damit wird das Terminal autorisiert. Es erhält weder dein Passwort noch deinen tk_-Schlüssel."
+      },
+      "confirm": {
+        "title": "Verbindung bestätigen",
+        "body": "{name} bittet um Zugriff.",
+        "match": "Der Code muss mit dem im Terminal angezeigten Code übereinstimmen.",
+        "code": "Bestätigungscode",
+        "submit": "Weiter",
+        "abort": "Ablehnen"
+      },
+      "success": {
+        "title": "Verbindung autorisiert",
+        "body": "{name} kann jetzt fortfahren. Du kannst diese Seite schließen und zum Terminal zurückkehren."
+      }
     },
     "scopes": {
       "catalog": {
@@ -76,11 +107,29 @@
         "read": {
           "label": "Meine Uploads ansehen",
           "description": "Den Status deiner veröffentlichten Releases lesen."
+        },
+        "create": {
+          "label": "Release veröffentlichen"
+        }
+      },
+      "import": {
+        "prepare": {
+          "label": "Importeinstellungen lesen"
+        },
+        "match": {
+          "label": "Torrents für Cross-Seeding vergleichen"
+        },
+        "download": {
+          "label": "Personalisierte .torrent-Dateien herunterladen"
+        },
+        "metadata": {
+          "label": "Metadaten für den Import suchen"
         }
       }
     },
     "groups": {
-      "releases": "Releases"
+      "releases": "Releases und Merkliste",
+      "import": "Importwerkzeuge"
     },
     "activity": {
       "stats": "Integrationsstatistiken",
@@ -106,6 +155,7 @@
       "confirmUnblock": "Integrationszugriff für {name} wiederherstellen?",
       "kind": {
         "read": "Lesezugriffe",
+        "write": "Schreibzugriffe",
         "other": "Andere Anfragen"
       },
       "outcome": {

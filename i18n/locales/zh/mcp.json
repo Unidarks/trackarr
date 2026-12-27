@@ -1,7 +1,10 @@
 {
   "mcp": {
     "docs": {
-      "api": "REST API 文档"
+      "api": "REST API 文档",
+      "cli": "配置和自动化 CLI",
+      "legacy": "旧版密钥",
+      "login": "如果已启用 REST API，请打开 CLI 显示的链接完成一次授权。"
     },
     "api": {
       "title": "REST API",
@@ -22,11 +25,17 @@
         "label": "可用功能",
         "description": "工具只能获得在此启用的功能。"
       },
+      "legacyImport": {
+        "label": "允许旧版导入工具",
+        "description": "无论 REST API 启用还是停用，均保留用于 CLI 导入、cross-seed 匹配和个性化 torrent 下载的 tk_ 密钥。"
+      },
       "rateLimit": {
         "label": "REST API 请求限额",
-        "description": "已授权的 API 应用共享此账号的请求限额。Torznab 使用独立配额。",
+        "description": "启用 API 时，REST 调用和旧版导入共享此账户配额。Torznab 使用独立配额。",
         "requests": "总请求数",
-        "requestsDescription": "此账号上所有已授权客户端的请求总数。"
+        "requestsDescription": "此账户已授权客户端的总读取和写入次数。",
+        "writes": "写入操作",
+        "writesDescription": "针对修改追踪器操作的额外限额。"
       },
       "logging": "记录 API 请求",
       "loggingDescription": "保留最多七天的已验证 API 请求日志。",
@@ -52,7 +61,7 @@
     },
     "consent": {
       "restTitle": "连接应用",
-      "subtitle": "请选择此应用可以读取的信息。连接最长有效 30 天，可以随时撤销。",
+      "subtitle": "选择此应用可读取或修改你账户中的哪些内容。此连接最长有效 30 天，你可以随时撤销。",
       "client": "{name} 请求访问你在 {site} 上的账户。",
       "access": "请求的访问权限",
       "approve": "允许访问",
@@ -60,7 +69,29 @@
       "invalid": "此连接请求已失效。",
       "failed": "无法完成此连接请求。",
       "sessionChanged": "你的会话已更改。请重新检查权限后再继续。",
+      "announcePasskey": "应用可获取你的个人 BitTorrent 密钥。断开应用后，密钥仍然有效。如需使其作废，请在「集成」中重置密钥并在客户端更新受影响的种子。",
       "unavailable": "此账户无法使用所请求的权限。"
+    },
+    "device": {
+      "input": {
+        "title": "连接 Trackarr upload",
+        "body": "请输入 Trackarr upload 显示的代码。",
+        "error": "代码无效、已过期或已被使用。请检查终端后重试。",
+        "submit": "继续",
+        "hint": "此操作会授权终端。终端不会获得你的密码或 tk_ 密钥。"
+      },
+      "confirm": {
+        "title": "确认连接",
+        "body": "{name} 正在请求访问。",
+        "match": "代码必须与终端显示的代码一致。",
+        "code": "验证码",
+        "submit": "继续",
+        "abort": "拒绝"
+      },
+      "success": {
+        "title": "已授权连接",
+        "body": "{name} 现在可以继续。你可以关闭此页面并返回终端。"
+      }
     },
     "scopes": {
       "catalog": {
@@ -76,11 +107,29 @@
         "read": {
           "label": "查看我的发布",
           "description": "读取你已发布内容的状态。"
+        },
+        "create": {
+          "label": "发布资源"
+        }
+      },
+      "import": {
+        "prepare": {
+          "label": "读取导入设置"
+        },
+        "match": {
+          "label": "比较种子以进行交叉做种"
+        },
+        "download": {
+          "label": "下载个性化的 .torrent 文件"
+        },
+        "metadata": {
+          "label": "搜索导入所需的元数据"
         }
       }
     },
     "groups": {
-      "releases": "发布资源"
+      "releases": "资源和关注列表",
+      "import": "导入工具"
     },
     "activity": {
       "stats": "集成统计",
@@ -106,6 +155,7 @@
       "confirmUnblock": "恢复 {name} 的集成访问吗？",
       "kind": {
         "read": "读取",
+        "write": "写入",
         "other": "其他请求"
       },
       "outcome": {

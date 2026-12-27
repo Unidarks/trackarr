@@ -2,6 +2,13 @@
 
 REST API v1 uses OAuth 2.0 Authorization Code with PKCE S256. An operator registers an application, and each member authorizes that application in their browser. The client then calls the API with an opaque Bearer token.
 
+## Use the built-in CLI
+
+The official upload CLI uses [OAuth device authorization](./rest-cli.md#authorize-once).
+Its public client ID is `trackarr-upload`. Configure the origin and cookie key
+below, enable REST API and select the import scopes. There is no separate client
+entry or redirect URI to set up for this tool.
+
 ## Register a client
 
 Pass these settings to the Trackarr app process. The Compose files forward these environment variables. Restart the app after editing its environment.
@@ -39,6 +46,7 @@ For a tracker at `https://tracker.example`:
 | OAuth authorization server metadata | `GET /.well-known/oauth-authorization-server/mcp/oauth` |
 | OAuth issuer | `https://tracker.example/mcp/oauth` |
 | Authorization endpoint | `GET /mcp/oauth/auth` |
+| Device authorization endpoint | `POST /mcp/oauth/device/auth` for the built-in upload CLI. |
 | Token endpoint | `POST /mcp/oauth/token` |
 | Token revocation endpoint | `POST /mcp/oauth/token/revocation` |
 
@@ -92,6 +100,8 @@ The token endpoint returns OAuth JSON with `access_token`, `token_type`, and `ex
 Send `Authorization: Bearer <access-token>` to the exact resource origin. Start with `GET /api/v1/actions` to see the actions the member can currently perform through this connection. Permissions can change after consent.
 
 The application calls only its resource endpoints with the token. The member signs in and approves on the tracker origin. Keep the member’s password, browser cookie and `tk_` key out of the application.
+
+Approve `import.download` only for a trusted application that handles seeding. The personalized files and announce URL contain the member’s BitTorrent passkey, which torrent clients use independently of OAuth. Disconnecting an app revokes its API connection. To invalidate a passkey it already received, reset the passkey from **Integrations** and replace the affected torrents in your client.
 
 ## Refresh, revoke and reconnect
 

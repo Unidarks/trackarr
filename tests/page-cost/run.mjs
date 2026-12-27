@@ -107,7 +107,7 @@ sql("insert into settings (key, value) values ('registration_open', 'true') on c
 const members = [];
 for (let i = 0; i < (restSmoke ? 1 : 4); i++) members.push(await new Member().register('member' + i));
 if (restSmoke) {
-  await runRestSmoke(base, admin.cookie, members[0].cookie);
+  await runRestSmoke(base, admin.cookie, members[0].cookie, env.DATABASE_URL);
   const encryption = JSON.parse(await admin.call('POST', '/api/admin/panic/encrypt', {
     confirm: 'ENCRYPT_ALL_DATA', panicPassword,
   }));

@@ -21,6 +21,7 @@
         </div>
         <div v-if="data.restUrl" class="flex flex-wrap gap-x-4 gap-y-2 text-sm">
           <a :href="REST_API_DOCS" class="underline">{{ t('mcp.docs.api') }}</a>
+          <a :href="UPLOAD_CLI_DOCS" class="underline">{{ t('mcp.docs.cli') }}</a>
         </div>
         <p v-if="!endpoints.length && data.connections.length" class="text-sm text-text-muted">{{ t('mcp.member.unavailable') }}</p>
 
@@ -51,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import { REST_API_DOCS } from '~~/shared/utils/integrationDocs';
+import { REST_API_DOCS, UPLOAD_CLI_DOCS } from '~~/shared/utils/integrationDocs';
 import { useNotificationStore } from '~/stores/notifications';
 import type { McpScope } from '~~/shared/utils/mcp';
 
@@ -88,8 +89,10 @@ async function copyUrl(endpoint: Endpoint) {
     notifications.error(t('integrations.copyFailed'));
   }
 }
-async function revoke({ id }: Connection) {
-  if (!await requestConfirmation(t('mcp.member.revokeConfirm'))) return;
+async function revoke({ id, scopes }: Connection) {
+  const prompt = t('mcp.member.revokeConfirm');
+  const message = scopes.includes('import.download') ? prompt + ' ' + t('mcp.consent.announcePasskey') : prompt;
+  if (!await requestConfirmation(message)) return;
   revoking.value = id;
   try {
     await $fetch(`/api/mcp/connections/${id}`, { method: 'DELETE' });

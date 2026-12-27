@@ -86,11 +86,11 @@
 
 <script setup lang="ts">
 type Account = { id: string; username: string; connections: number; requests: number | null; limited: number | null; blocked: boolean; lastUsedAt: string | null };
-type Stat = 'total' | 'reads' | 'errors' | 'limited' | 'avgMs' | 'accounts';
+type Stat = 'total' | 'reads' | 'writes' | 'errors' | 'limited' | 'avgMs' | 'accounts';
 type Activity = {
   stats: Record<Stat, number> | null;
   accounts: Account[];
-  logs: { at: string; username: string | null; clientId: string; surface: 'rest' | 'mcp'; kind: 'read' | 'other'; outcome: 'ok' | 'error' | 'limited' }[];
+  logs: { at: string; username: string | null; clientId: string; surface: 'rest' | 'mcp'; kind: 'read' | 'write' | 'other'; outcome: 'ok' | 'error' | 'limited' }[];
 };
 const props = defineProps<{ panel: 'config' | 'accounts' | 'logs' }>();
 const { t, locale } = useI18n();
@@ -105,6 +105,7 @@ const stats: { id: Stat; label: string }[] = [
   { id: 'total', label: 'admin.torznabStats.totalRequests' },
   { id: 'accounts', label: 'mcp.activity.accounts' },
   { id: 'reads', label: 'mcp.activity.kind.read' },
+  { id: 'writes', label: 'mcp.activity.kind.write' },
   { id: 'avgMs', label: 'admin.torznabStats.avgResponseTime' },
   { id: 'errors', label: 'admin.torznabStats.errors' },
   { id: 'limited', label: 'mcp.activity.outcome.limited' },
